@@ -1,0 +1,479 @@
+/**
+ * gs_Cuisine — Frontend CSS
+ * Layouts: list, grid, tabs
+ */
+
+/* ── Base wrapper ────────────────────────────────────────────────────────────── */
+
+.cuisine-menu {
+    font-family: inherit;
+    color: inherit;
+    line-height: 1.5;
+    margin: 1.5rem 0;
+}
+
+/* ── Category title ──────────────────────────────────────────────────────────── */
+
+.cuisine-category-title {
+    font-size: 1.3rem;
+    font-weight: 700;
+    margin: 2rem 0 0.75rem;
+    padding-bottom: 0.4rem;
+    border-bottom: 2px solid currentColor;
+    opacity: 0.85;
+}
+
+.cuisine-category:first-child .cuisine-category-title {
+    margin-top: 0;
+}
+
+/* ── Items container ─────────────────────────────────────────────────────────── */
+
+.cuisine-items {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+}
+
+/* ── Single item — shared ────────────────────────────────────────────────────── */
+
+.cuisine-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 1rem;
+    padding: 0.85rem 0;
+    border-bottom: 1px solid rgba(0, 0, 0, 0.08);
+}
+
+.cuisine-item:last-child {
+    border-bottom: none;
+}
+
+.cuisine-item-body {
+    flex: 1;
+    min-width: 0;
+}
+
+/* ── Item image ──────────────────────────────────────────────────────────────── */
+
+.cuisine-item-image {
+    flex-shrink: 0;
+    width: 90px;
+}
+
+.cuisine-item-image a {
+    display: block;
+    border-radius: 4px;
+    overflow: hidden;
+    line-height: 0;
+}
+
+.cuisine-item-image img {
+    width: 90px;
+    height: 72px;
+    object-fit: cover;
+    border-radius: 4px;
+    display: block;
+    transition: opacity 0.2s;
+}
+
+.cuisine-item-image a:hover img {
+    opacity: 0.88;
+}
+
+/* ── Item header (name + badge + price) ──────────────────────────────────────── */
+
+.cuisine-item-header {
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 0.35rem 0.6rem;
+    margin-bottom: 0.25rem;
+}
+
+.cuisine-item-name {
+    font-weight: 600;
+    font-size: 1rem;
+    flex: 1 1 auto;
+    min-width: 0;
+}
+
+/* ── Price ───────────────────────────────────────────────────────────────────── */
+
+.cuisine-item-price {
+    font-weight: 700;
+    font-size: 0.95rem;
+    white-space: nowrap;
+    flex-shrink: 0;
+}
+
+.cuisine-item-price--variants {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 0.15rem;
+}
+
+.cuisine-variant {
+    display: flex;
+    gap: 0.5rem;
+    align-items: baseline;
+    font-size: 0.875rem;
+}
+
+.cuisine-variant-label {
+    font-weight: 400;
+    opacity: 0.7;
+    font-size: 0.8rem;
+}
+
+.cuisine-variant-price {
+    font-weight: 700;
+}
+
+/* ── Description ─────────────────────────────────────────────────────────────── */
+
+.cuisine-item-desc {
+    font-size: 0.875rem;
+    opacity: 0.75;
+    margin: 0.1rem 0 0.4rem;
+    line-height: 1.45;
+}
+
+/* ── Badge ───────────────────────────────────────────────────────────────────── */
+
+.cuisine-badge {
+    display: inline-block;
+    padding: 0.12rem 0.45rem;
+    border-radius: 3px;
+    font-size: 0.68rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    vertical-align: middle;
+    line-height: 1.6;
+    white-space: nowrap;
+    flex-shrink: 0;
+}
+
+.cuisine-badge--new          { background: #e3f2fd; color: #1565c0; }
+.cuisine-badge--vegan        { background: #e8f5e9; color: #2e7d32; }
+.cuisine-badge--vegetarian   { background: #f1f8e9; color: #558b2f; }
+.cuisine-badge--spicy        { background: #fbe9e7; color: #bf360c; }
+.cuisine-badge--glutenfree   { background: #fff8e1; color: #f57f17; }
+.cuisine-badge--recommended  { background: #fce4ec; color: #880e4f; }
+.cuisine-badge--seasonal     { background: #f3e5f5; color: #6a1b9a; }
+
+/* ── Allergens ───────────────────────────────────────────────────────────────── */
+
+.cuisine-allergens {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.3rem;
+    margin-top: 0.4rem;
+}
+
+.cuisine-allergen {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.2rem;
+    font-size: 0.72rem;
+    background: rgba(0, 0, 0, 0.05);
+    border-radius: 3px;
+    padding: 0.1rem 0.4rem;
+    white-space: nowrap;
+    cursor: default;
+}
+
+.cuisine-allergen-label {
+    opacity: 0.8;
+}
+
+/* ── ── ── ── ── ── ── ── ── ── ── ── ── ── ── ── ── ── ── ── ── ── ── ── ── */
+/* LAYOUT: LIST (default)                                                        */
+/* ── ── ── ── ── ── ── ── ── ── ── ── ── ── ── ── ── ── ── ── ── ── ── ── ── */
+
+.cuisine-menu--list .cuisine-items {
+    gap: 0;
+}
+
+/* ── ── ── ── ── ── ── ── ── ── ── ── ── ── ── ── ── ── ── ── ── ── ── ── ── */
+/* LAYOUT: GRID                                                                  */
+/* ── ── ── ── ── ── ── ── ── ── ── ── ── ── ── ── ── ── ── ── ── ── ── ── ── */
+
+.cuisine-menu--grid .cuisine-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+    gap: 1rem;
+}
+
+.cuisine-menu--grid .cuisine-item {
+    flex-direction: column;
+    border: 1px solid rgba(0, 0, 0, 0.1);
+    border-radius: 6px;
+    padding: 0;
+    overflow: hidden;
+    transition: box-shadow 0.2s;
+}
+
+.cuisine-menu--grid .cuisine-item:hover {
+    box-shadow: 0 3px 12px rgba(0, 0, 0, 0.1);
+}
+
+.cuisine-menu--grid .cuisine-item-image {
+    width: 100%;
+}
+
+.cuisine-menu--grid .cuisine-item-image a {
+    border-radius: 0;
+}
+
+.cuisine-menu--grid .cuisine-item-image img {
+    width: 100%;
+    height: 160px;
+    border-radius: 0;
+}
+
+.cuisine-menu--grid .cuisine-item-body {
+    padding: 0.75rem;
+}
+
+.cuisine-menu--grid .cuisine-item-header {
+    flex-wrap: wrap;
+}
+
+.cuisine-menu--grid .cuisine-item-price--variants {
+    align-items: flex-start;
+    width: 100%;
+}
+
+/* ── ── ── ── ── ── ── ── ── ── ── ── ── ── ── ── ── ── ── ── ── ── ── ── ── */
+/* LAYOUT: TABS                                                                  */
+/* ── ── ── ── ── ── ── ── ── ── ── ── ── ── ── ── ── ── ── ── ── ── ── ── ── */
+
+.cuisine-menu--tabs .cuisine-tabs-nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0;
+    border-bottom: 2px solid rgba(0, 0, 0, 0.12);
+    margin-bottom: 1.25rem;
+}
+
+.cuisine-tab {
+    background: none;
+    border: none;
+    border-bottom: 3px solid transparent;
+    margin-bottom: -2px;
+    padding: 0.55rem 1.1rem;
+    cursor: pointer;
+    font-size: 0.925rem;
+    font-weight: 500;
+    color: inherit;
+    opacity: 0.55;
+    transition: opacity 0.15s, border-color 0.15s;
+    font-family: inherit;
+}
+
+.cuisine-tab:hover {
+    opacity: 0.85;
+}
+
+.cuisine-tab.active {
+    opacity: 1;
+    border-bottom-color: currentColor;
+    font-weight: 700;
+}
+
+.cuisine-tab-panel {
+    display: block;
+}
+
+.cuisine-tab-panel.cuisine-panel-hidden {
+    display: none !important;
+}
+
+/* ── Responsive ──────────────────────────────────────────────────────────────── */
+
+@media (max-width: 600px) {
+    .cuisine-item-image {
+        width: 70px;
+    }
+
+    .cuisine-item-image img {
+        width: 70px;
+        height: 56px;
+    }
+
+    .cuisine-menu--grid .cuisine-grid {
+        grid-template-columns: 1fr 1fr;
+        gap: 0.75rem;
+    }
+
+    .cuisine-menu--grid .cuisine-item-image img {
+        height: 120px;
+    }
+
+    .cuisine-tabs-nav {
+        gap: 0;
+    }
+
+    .cuisine-tab {
+        padding: 0.45rem 0.75rem;
+        font-size: 0.85rem;
+    }
+
+    .cuisine-allergen-label {
+        display: none; /* show icon only on small screens */
+    }
+}
+
+@media (max-width: 400px) {
+    .cuisine-menu--grid .cuisine-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* ── Allergen icons on items (no label) ──────────────────────────────────── */
+
+.cuisine-allergen {
+    font-size: 1.1rem;
+    cursor: default;
+}
+
+.cuisine-allergen-label {
+    display: none;
+}
+
+/* ── Allergen key (bottom of menu) ──────────────────────────────────────── */
+
+.cuisine-allergen-key {
+    margin-top: 2rem;
+    padding-top: 1rem;
+    border-top: 1px solid rgba(0,0,0,0.1);
+}
+
+.cuisine-allergen-key-title {
+    font-size: 0.8rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    opacity: 0.5;
+    margin: 0 0 0.6rem;
+}
+
+.cuisine-allergen-key-items {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem 1rem;
+}
+
+.cuisine-allergen-key-item {
+    font-size: 0.8rem;
+    opacity: 0.7;
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+}
+
+/* ── Category header with image ──────────────────────────────────────────── */
+
+.cuisine-category-header {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin: 2rem 0 0.75rem;
+    padding-bottom: 0.4rem;
+    border-bottom: 2px solid currentColor;
+    opacity: 0.85;
+}
+
+.cuisine-category:first-child .cuisine-category-header {
+    margin-top: 0;
+}
+
+.cuisine-category-img {
+    width: 48px;
+    height: 48px;
+    object-fit: cover;
+    border-radius: 50%;
+    flex-shrink: 0;
+}
+
+/* When header has image, the h3 inside loses its own border/margin
+   since the wrapper handles it */
+.cuisine-category-header .cuisine-category-title {
+    margin: 0;
+    padding: 0;
+    border: none;
+    opacity: 1;
+}
+
+/* ── Category image in tabs ──────────────────────────────────────────────── */
+
+.cuisine-tab {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+}
+
+.cuisine-item-image img,
+.cuisine-category-img,
+.cuisine-tab-img {
+    margin-bottom: 0 !important;
+}
+
+.cuisine-tab-img {
+    width: 24px;
+    height: 24px;
+    object-fit: cover;
+    border-radius: 50%;
+    flex-shrink: 0;
+    display: block;
+}
+
+/* ── ── ── ── ── ── ── ── ── ── ── ── ── ── ── ── ── ── ── ── ── ── ── ── */
+/* LAYOUT: COLUMNS                                                            */
+/* ── ── ── ── ── ── ── ── ── ── ── ── ── ── ── ── ── ── ── ── ── ── ── ── */
+
+.cuisine-menu--columns .cuisine-columns-inner {
+    column-count: 2;
+    column-gap: 3rem;
+    column-fill: balance;
+}
+
+/* Keep each category block together — never split across columns */
+.cuisine-menu--columns .cuisine-category {
+    break-inside: avoid;
+    -webkit-column-break-inside: avoid;
+    page-break-inside: avoid;
+    margin-top: 0;
+    margin-bottom: 1.5rem;
+}
+
+.cuisine-menu--columns .cuisine-category:first-child {
+    margin-top: 0;
+}
+
+/* Category title — same style as list but without the top margin
+   since columns handles spacing via margin-bottom on the section */
+.cuisine-menu--columns .cuisine-category-title,
+.cuisine-menu--columns .cuisine-category-header {
+    margin-top: 0;
+}
+
+/* Items in columns layout — tighter than list for print-menu feel */
+.cuisine-menu--columns .cuisine-item {
+    padding: 0.5rem 0;
+}
+
+/* Allergen key sits below the columns, full width */
+.cuisine-menu--columns .cuisine-allergen-key {
+    margin-top: 1rem;
+}
+
+/* Responsive — single column on small screens */
+@media (max-width: 640px) {
+    .cuisine-menu--columns .cuisine-columns-inner {
+        column-count: 1;
+    }
+}
