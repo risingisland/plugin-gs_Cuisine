@@ -614,9 +614,9 @@ function cuisine_shortcode_render(array $matches): string {
 	ob_start();
 	if (!$assets_loaded) {
 		$assets_loaded = true;
-		echo '<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/glightbox/dist/css/glightbox.min.css">' . "\n";
+		echo '<link rel="stylesheet" href="' . CUISINE_URL . 'css/glightbox.min.css">' . "\n";
 		echo '<link rel="stylesheet" href="' . CUISINE_URL . 'css/gs_cuisine_front.css">' . "\n";
-		echo '<script src="https://cdn.jsdelivr.net/npm/glightbox/dist/js/glightbox.min.js"></script>' . "\n";
+		echo '<script src="' . CUISINE_URL . 'js/glightbox.min.js"></script>' . "\n";
 		echo '<script src="' . CUISINE_URL . 'js/gs_cuisine_front.js"></script>' . "\n";
 	}
 	switch ($layout) {
@@ -956,7 +956,7 @@ function cuisine_admin_page() {
 	$filebrowser = $SITEURL . 'admin/filebrowser.php?type=images&CKEditorFuncNum=';
 
 	echo '<link rel="stylesheet" href="' . CUISINE_URL . 'css/gs_cuisine_admin.css">';
-	echo '<script src="https://cdn.jsdelivr.net/npm/sortablejs@1.15.2/Sortable.min.js"></script>';
+	echo '<script src="' . CUISINE_URL . 'js/Sortable.min.js"></script>';
 	echo '<script src="' . CUISINE_URL . 'js/gs_cuisine_admin.js" defer></script>';
 	?>
 	<div id="cuisine-admin">
