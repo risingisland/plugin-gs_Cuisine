@@ -3,7 +3,7 @@
 /*
 Plugin Name: GS Cuisine
 Description: Restaurant menu manager with categories, items, allergens and price variants. (SQLite3 required)
-Version: 1.0.0
+Version: 1.0
 Author: risingisland
 Author URI: https://ko-fi.com/ericmontgomery
 */
@@ -14,7 +14,7 @@ i18n_merge('gs_Cuisine') || i18n_merge('gs_Cuisine', 'en_US');
 
 // ─── Constants ────────────────────────────────────────────────────────────────
 
-define('CUISINE_VERSION',	'1.0.0');
+define('CUISINE_VERSION',	'1.0');
 define('CUISINE_SLUG',	   basename(__FILE__, '.php'));
 define('CUISINE_DIR',		GSPLUGINPATH . CUISINE_SLUG . '/');
 define('CUISINE_URL',		$SITEURL . 'plugins/' . CUISINE_SLUG . '/');
@@ -1273,10 +1273,12 @@ function cuisine_admin_page() {
 			<hr class="cq-divider">
 
 			<!-- Category fields -->
-			<div class="cq-section">
-				<div class="cq-section-header">
+			<div class="cq-section cq-accordion" id="cq-cat-edit-section">
+				<div class="cq-section-header cq-accordion-trigger">
 					<span><svg xmlns="http://www.w3.org/2000/svg" style="vertical-align:middle;" width="1.2em" height="1.2em" viewBox="0 0 24 24"><path d="M0 0h24v24H0z" fill="none" /><path fill="currentColor" d="M19.39 10.74L11 19.13V22H6c-1.11 0-2-.89-2-2V4a2 2 0 0 1 2-2h1v7l2.5-1.5L12 9V2h6a2 2 0 0 1 2 2v6.3c-.22.12-.43.26-.61.44M13 19.96V22h2.04l6.13-6.12l-2.04-2.05zm9.85-6.49l-1.32-1.32c-.2-.2-.53-.2-.72 0l-.98.98l2.04 2.04l.98-.98c.2-.19.2-.52 0-.72" /></svg> <?php echo i18n_r('gs_Cuisine/CUISINE_CAT_EDIT'); ?></span>
+					<svg class="cq-accordion-chevron" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
 				</div>
+				<div class="cq-accordion-body">
 				<input type="hidden" id="cq-cat-id" value="0">
 				<div class="cq-form-grid">
 					<div class="cq-field cq-field--half">
@@ -1306,6 +1308,7 @@ function cuisine_admin_page() {
 					</button>
 					<button class="cq-btn cq-btn--cancel" id="cq-btn-back2"><?php echo i18n_r('gs_Cuisine/CUISINE_CANCEL'); ?></button>
 				</div>
+				</div><!-- /.cq-accordion-body -->
 			</div>
 
 			<!-- Items list -->

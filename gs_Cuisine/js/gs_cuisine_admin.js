@@ -63,6 +63,21 @@
 		if (el) el.style.display = 'block';
 	}
 
+	// ── Accordion ─────────────────────────────────────────────────────────────
+
+	qsa('.cq-accordion-trigger').forEach(trigger => {
+		trigger.addEventListener('click', function () {
+			const accordion = this.closest('.cq-accordion');
+			if (accordion) accordion.classList.toggle('open');
+		});
+	});
+
+	// Open accordion when detail view is shown (so fields are accessible on first edit)
+	function openCatAccordion() {
+		const acc = qs('#cq-cat-edit-section');
+		if (acc) acc.classList.add('open');
+	}
+
 	// ── Top tabs ──────────────────────────────────────────────────────────────
 
 	qsa('.cq-tab').forEach(btn => {
@@ -617,13 +632,24 @@
 		}).catch(() => { notify(CUISINE.i18n.error, false); this.disabled = false; });
 	});
 
-	// ── Restore detail view after page reload ─────────────────────────────────
+	// ── Restore detail view after page reload or direct link ──────────────────
 
+	// Check sessionStorage first (internal reloads after save),
+	// then fall back to URL param (external links e.g. from dashboard module)
+	const urlParams  = new URLSearchParams(window.location.search);
+	const urlCatId   = parseInt(urlParams.get('cq_open_cat') || '0');
 	const savedCatId = parseInt(sessionStorage.getItem('cq_open_cat') || '0');
-	if (savedCatId) {
-		sessionStorage.removeItem('cq_open_cat');
-		const btn = document.querySelector('.cq-cat-open[data-id="' + savedCatId + '"]');
-		if (btn) btn.click(); // click handler now reads data-image automatically
+	const openCatId  = savedCatId || urlCatId;
+
+	if (savedCatId) sessionStorage.removeItem('cq_open_cat');
+
+	if (openCatId) {
+		const btn = document.querySelector('.cq-cat-open[data-id="' + openCatId + '"]');
+		if (btn) btn.click();
+	} else if (urlParams.get('cq_new_cat') === '1') {
+		// Open the new category modal directly
+		const newBtn = document.querySelector('#cq-btn-new-cat');
+		if (newBtn) newBtn.click();
 	}
 
 })();

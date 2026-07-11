@@ -812,3 +812,33 @@
 	border-left: 2px solid #ddd;
 	border-radius: 0 3px 3px 0;
 }
+/* ── Accordion ───────────────────────────────────────────────────────────── */
+
+.cq-accordion-trigger {
+    cursor: pointer;
+    user-select: none;
+}
+
+.cq-accordion-trigger:hover {
+    background: #fafafa;
+    border-radius: 4px;
+}
+
+.cq-accordion-chevron {
+    color: #aaa;
+    flex-shrink: 0;
+    transition: transform 0.2s ease;
+}
+
+.cq-accordion.open .cq-accordion-chevron {
+    transform: rotate(180deg);
+}
+
+.cq-accordion-body {
+    display: none;
+    padding-top: 0.75rem;
+}
+
+.cq-accordion.open .cq-accordion-body {
+    display: block;
+}
