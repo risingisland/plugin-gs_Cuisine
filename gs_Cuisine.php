@@ -61,6 +61,20 @@ if (
 // ─── Frontend hooks ───────────────────────────────────────────────────────────
 
 add_filter('content', 'cuisine_shortcode_handler');
+add_action('theme-header', 'cuisine_enqueue_frontend_css');
+add_action('theme-footer', 'cuisine_enqueue_frontend_js');
+
+function cuisine_enqueue_frontend_css() {
+	echo '
+	<link rel="stylesheet" href="' . CUISINE_URL . 'css/glightbox.min.css">' . "\n";
+	echo '	<link rel="stylesheet" href="' . CUISINE_URL . 'css/gs_cuisine_front.css">' . "\n";
+}
+
+function cuisine_enqueue_frontend_js() {
+	echo '
+	<script src="' . CUISINE_URL . 'js/glightbox.min.js"></script>' . "\n";
+	echo '	<script src="' . CUISINE_URL . 'js/gs_cuisine_front.js"></script>' . "\n";
+}
 
 // ─────────────────────────────────────────────────────────────────────────────
 // DATABASE
@@ -610,15 +624,7 @@ function cuisine_shortcode_render(array $matches): string {
 		$key_items = $by_cat; // default — key reflects visible items
 	}
 
-	static $assets_loaded = false;
 	ob_start();
-	if (!$assets_loaded) {
-		$assets_loaded = true;
-		echo '<link rel="stylesheet" href="' . CUISINE_URL . 'css/glightbox.min.css">' . "\n";
-		echo '<link rel="stylesheet" href="' . CUISINE_URL . 'css/gs_cuisine_front.css">' . "\n";
-		echo '<script src="' . CUISINE_URL . 'js/glightbox.min.js"></script>' . "\n";
-		echo '<script src="' . CUISINE_URL . 'js/gs_cuisine_front.js"></script>' . "\n";
-	}
 	switch ($layout) {
 		case 'grid':	cuisine_render_grid($cats, $by_cat, $settings, $fi18n, $key_items);	break;
 		case 'tabs':	cuisine_render_tabs($cats, $by_cat, $settings, $fi18n, $key_items);	break;
