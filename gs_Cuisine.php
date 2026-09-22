@@ -3,7 +3,7 @@
 /*
 Plugin Name: GS Cuisine
 Description: Restaurant menu manager with categories, items, allergens and price variants. (SQLite3 required)
-Version: 1.0
+Version: 1.1
 Author: risingisland
 Author URI: https://ko-fi.com/ericmontgomery
 */
@@ -14,7 +14,7 @@ i18n_merge('gs_Cuisine') || i18n_merge('gs_Cuisine', 'en_US');
 
 // ─── Constants ────────────────────────────────────────────────────────────────
 
-define('CUISINE_VERSION',	'1.0');
+define('CUISINE_VERSION',	'1.1');
 define('CUISINE_SLUG',	   basename(__FILE__, '.php'));
 define('CUISINE_DIR',		GSPLUGINPATH . CUISINE_SLUG . '/');
 define('CUISINE_URL',		$SITEURL . 'plugins/' . CUISINE_SLUG . '/');
@@ -47,14 +47,31 @@ add_action('pages-sidebar', 'createSideMenu', array(
 
 cuisine_db_init();
 
-// ─── Early AJAX intercept ─────────────────────────────────────────────────────
+// ─── Admin AJAX Hook ──────────────────────────────────────────────────────────
+
+add_action('load-ajax', 'cuisine_admin_ajax_router');
+add_action('load-admin', 'cuisine_admin_ajax_router');
 
 if (
+	defined('IN_GS') &&
+	isset($_GET['id']) && $_GET['id'] === CUISINE_SLUG &&
 	!empty($_REQUEST['cuisine_action']) &&
-	isset($_GET['id']) && $_GET['id'] === CUISINE_SLUG
+	strpos($_SERVER['SCRIPT_NAME'] ?? '', 'admin/load.php') !== false
 ) {
-	cuisine_handle_ajax($_REQUEST['cuisine_action']);
-	exit;
+	cuisine_admin_ajax_router();
+}
+
+function cuisine_admin_ajax_router() {
+	if (
+		isset($_GET['id']) && $_GET['id'] === CUISINE_SLUG &&
+		!empty($_REQUEST['cuisine_action'])
+	) {
+		while (ob_get_level() > 0) {
+			ob_end_clean();
+		}
+		cuisine_handle_ajax($_REQUEST['cuisine_action']);
+		exit;
+	}
 }
 
 // ─── Frontend hooks ───────────────────────────────────────────────────────────
@@ -254,10 +271,9 @@ function cuisine_front_i18n(string $lang): array {
 	if (!file_exists($file)) {
 		$file = CUISINE_DIR . 'lang/en_US.php';
 	}
-	// Load into isolated scope so $i18n doesn't bleed into global
 	$i18n = [];
 	(function() use ($file, &$i18n) {
-		if (!defined('IN_GS')) return; // safety — already defined
+		if (!defined('IN_GS')) return;
 		include $file;
 	})();
 	return $i18n;
@@ -409,7 +425,7 @@ function cuisine_handle_ajax(string $action) {
 			foreach (['show_desc','show_images','show_allergens'] as $cb) {
 				$data[$cb] = empty($_POST[$cb]) ? '0' : '1';
 			}
-			// front_lang — whitelist to available lang files
+			
 			$lang_files = glob(CUISINE_DIR . 'lang/*.php') ?: [];
 			$valid_langs = array_map(fn($f) => basename($f, '.php'), $lang_files);
 			if (!in_array($data['front_lang'] ?? '', $valid_langs)) {
@@ -443,7 +459,7 @@ function cuisine_handle_ajax(string $action) {
 			$base	 = preg_replace('/-+/', '-', trim($base, '-')) ?: 'image';
 			$filename = $base . '.' . $safe_ext;
 
-			// Upload subfolder — posted as relative path e.g. 'myfolder' or ''
+			// Upload subfolder
 			$subfolder = trim($_POST['subfolder'] ?? '', '/');
 			$subfolder = preg_replace('/[^a-zA-Z0-9_\-\/]/', '', $subfolder); // whitelist
 			$upload_dir = GSDATAUPLOADPATH . ($subfolder ? $subfolder . '/' : '');
@@ -453,7 +469,6 @@ function cuisine_handle_ajax(string $action) {
 			if (!is_dir($upload_dir)) @mkdir($upload_dir, 0755, true);
 			if (!is_dir($thumb_dir))  @mkdir($thumb_dir,  0755, true);
 
-			// Collision handling
 			if (file_exists($upload_dir . $filename)) {
 				$i = 1;
 				while (file_exists($upload_dir . $base . '-' . $i . '.' . $safe_ext)) { $i++; }
@@ -464,7 +479,7 @@ function cuisine_handle_ajax(string $action) {
 				echo json_encode(['ok'=>false,'msg'=>'Failed to save file']); return;
 			}
 
-			// Generate GS-standard thumbnail (raster only — SVGs don't need thumbs)
+			// Generate thumbnail
 			if ($safe_ext !== 'svg') {
 				$imgmanip = GSADMININCPATH . 'imagemanipulation.php';
 				if (file_exists($imgmanip)) {
@@ -476,7 +491,7 @@ function cuisine_handle_ajax(string $action) {
 			$rel_path  = ($subfolder ? $subfolder . '/' : '') . $filename;
 			$encoded   = implode('/', array_map('rawurlencode', explode('/', $rel_path)));
 			$store_url = $SITEURL . 'data/uploads/' . $encoded;
-			$thumb_url = '../data/thumbs/' . $encoded; // relative for admin display
+			$thumb_url = '../data/thumbs/' . $encoded;
 
 			// Check thumb was actually created
 			$thumb_file = $thumb_dir . 'thumbnail.' . $filename;
@@ -515,9 +530,7 @@ function cuisine_handle_ajax(string $action) {
 						$ext = strtolower(pathinfo($file, PATHINFO_EXTENSION));
 						if (!in_array($ext, $allowed)) continue;
 						$encoded  = implode('/', array_map('rawurlencode', explode('/', $path)));
-						// Stored URL — absolute, used by frontend
 						$store_url = $SITEURL . 'data/uploads/' . $encoded;
-						// Thumb URL — relative from admin/, used only in browser UI
 						$parts	= explode('/', $path);
 						$basename = array_pop($parts);
 						$subdir   = count($parts) ? implode('/', $parts) . '/' : '';
@@ -526,9 +539,9 @@ function cuisine_handle_ajax(string $action) {
 							? '../data/thumbs/' . implode('/', array_map('rawurlencode', explode('/', $subdir . 'thumbnail.' . $basename)))
 							: '../data/uploads/' . $encoded;
 						$images[] = [
-							'url'   => $store_url,   // absolute — saved to DB, used on frontend
-							'thumb' => $thumb_url,   // relative — only for admin thumbnail display
-							'name'  => $path,		// full relative path, shows subfolders
+							'url'   => $store_url,
+							'thumb' => $thumb_url,
+							'name'  => $path,
 						];
 					}
 				}
@@ -550,6 +563,14 @@ function cuisine_handle_ajax(string $action) {
 
 function cuisine_shortcode_handler($content) {
 	if (strpos($content, '{cuisine') === false) return $content;
+	// Search box — {cuisine_search} / {cuisine_search placeholder="..."}
+	if (strpos($content, '{cuisine_search') !== false) {
+		$content = preg_replace_callback(
+			'/\{cuisine_search(?:\s+([^}]*))?\}/',
+			'cuisine_search_shortcode_render',
+			$content
+		);
+	}
 	return preg_replace_callback(
 		'/\{cuisine(?:\s+([^}]*))?\}/',
 		'cuisine_shortcode_render',
@@ -576,7 +597,6 @@ function cuisine_shortcode_render(array $matches): string {
 	$only_slugs	= $only_raw	!== '' ? array_map('trim', explode(',', $only_raw))	: [];
 	$exclude_slugs = $exclude_raw !== '' ? array_map('trim', explode(',', $exclude_raw)) : [];
 
-	// Load frontend language independently of admin session
 	$front_lang = $settings['front_lang'] ?? 'en_US';
 	$fi18n	  = cuisine_front_i18n($front_lang);
 
@@ -586,7 +606,6 @@ function cuisine_shortcode_render(array $matches): string {
 	while ($row = $res->fetchArray(SQLITE3_ASSOC)) { $cats[] = $row; }
 	if (empty($cats)) return '';
 
-	// Apply only/exclude category filters
 	if (!empty($only_slugs)) {
 		$cats = array_values(array_filter($cats, fn($c) => in_array($c['slug'], $only_slugs)));
 	} elseif (!empty($exclude_slugs)) {
@@ -608,19 +627,16 @@ function cuisine_shortcode_render(array $matches): string {
 		}
 	}
 
-	// Allergen key control — 'no' suppresses it, 'all' shows all menu allergens
-	// regardless of current filters, default shows allergens in visible items only
 	$allergen_key = trim($atts['allergen_key'] ?? '');
 	if ($allergen_key === 'all') {
-		// Use unfiltered by_cat for the key (fetch all items again)
 		$res3	= $db->query('SELECT * FROM cuisine_items WHERE active=1');
 		$by_cat_all = [];
 		while ($row = $res3->fetchArray(SQLITE3_ASSOC)) { $by_cat_all[$row['category_id']][] = $row; }
 		$key_items = $by_cat_all;
 	} elseif ($allergen_key === 'no') {
-		$key_items = null; // null = suppress key
+		$key_items = null;
 	} else {
-		$key_items = $by_cat; // default — key reflects visible items
+		$key_items = $by_cat;
 	}
 
 	ob_start();
@@ -635,7 +651,6 @@ function cuisine_shortcode_render(array $matches): string {
 
 // ─────────────────────────────────────────────────────────────────────────────
 // PUBLIC TEMPLATE TAGS
-// Use these in your theme's template files.
 // ─────────────────────────────────────────────────────────────────────────────
 
 /**
@@ -714,6 +729,48 @@ function gs_cuisine_columns(array $opts = []) {
 	gs_cuisine($opts);
 }
 
+/* ─── Search box ──────────────────────────────────────────────────────────── */
+
+function cuisine_search_shortcode_render(array $matches): string {
+	$atts_str = $matches[1] ?? '';
+	$atts	 = [];
+	preg_match_all('/(\w+)\s*=\s*"([^"]*)"/', $atts_str, $pairs, PREG_SET_ORDER);
+	foreach ($pairs as $p) { $atts[$p[1]] = $p[2]; }
+	return cuisine_search_render($atts);
+}
+
+function cuisine_search_render(array $opts = []): string {
+	$settings = cuisine_get_settings();
+	$fi18n	= cuisine_front_i18n($settings['front_lang'] ?? 'en_US');
+
+	$placeholder = trim($opts['placeholder'] ?? '');
+	if ($placeholder === '') {
+		$placeholder = $fi18n['CUISINE_SEARCH_PLACEHOLDER'] ?? 'Search the menu...';
+	}
+	$label = $fi18n['CUISINE_SEARCH_LABEL'] ?? 'Search the menu';
+	$none  = $fi18n['CUISINE_SEARCH_NONE']  ?? 'No dishes match your search.';
+
+	return '<div class="cuisine-search" role="search">'
+		 . '<div class="cuisine-search-field">'
+		 . '<svg class="cuisine-search-icon" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>'
+		 . '<input type="search" class="cuisine-search-input" autocomplete="off"'
+		 . ' placeholder="' . htmlspecialchars($placeholder, ENT_QUOTES) . '"'
+		 . ' aria-label="' . htmlspecialchars($label, ENT_QUOTES) . '">'
+		 . '</div>'
+		 . '<p class="cuisine-search-empty" role="status" aria-live="polite" hidden>'
+		 . htmlspecialchars($none, ENT_QUOTES) . '</p>'
+		 . '</div>';
+}
+
+/**
+ * Output a search field that live-filters the menu on the same page.
+ * Usage: <?php gs_cuisine_search(); ?>
+ *        <?php gs_cuisine_search(['placeholder' => 'Find a dish...']); ?>
+ */
+function gs_cuisine_search(array $opts = []) {
+	echo cuisine_search_render($opts);
+}
+
 // ─────────────────────────────────────────────────────────────────────────────
 // FRONTEND RENDERERS
 // ─────────────────────────────────────────────────────────────────────────────
@@ -729,9 +786,7 @@ function cuisine_render_item_html(array $item, array $settings, array $fi18n): s
 
 	if ($has_img) {
 		$full_url  = htmlspecialchars($item['image'], ENT_QUOTES);
-		// Derive thumbnail path — stored URL is $SITEURL . 'data/uploads/sub/file.jpg'
-		// Thumb lives at						$SITEURL . 'data/thumbs/sub/thumbnail.file.jpg'
-		$rel_path  = preg_replace('#^.+data/uploads/#', '', $item['image']); // e.g. sub/file.jpg
+		$rel_path  = preg_replace('#^.+data/uploads/#', '', $item['image']);
 		$parts	 = explode('/', $rel_path);
 		$basename  = array_pop($parts);
 		$subdir	= count($parts) ? implode('/', $parts) . '/' : '';
@@ -741,7 +796,7 @@ function cuisine_render_item_html(array $item, array $settings, array $fi18n): s
 			$thumb_rel = implode('/', array_map('rawurlencode', explode('/', $subdir . 'thumbnail.' . $basename)));
 			$thumb_url = htmlspecialchars($SITEURL . 'data/thumbs/' . $thumb_rel, ENT_QUOTES);
 		} else {
-			$thumb_url = $full_url; // fall back to full image if no thumb
+			$thumb_url = $full_url;
 		}
 		$html .= '<div class="cuisine-item-image">'
 			   . '<a href="' . $full_url . '" class="glightbox" data-gallery="cuisine-menu" data-title="' . htmlspecialchars($item['name'], ENT_QUOTES) . '">'
@@ -779,7 +834,7 @@ function cuisine_render_item_html(array $item, array $settings, array $fi18n): s
 		$html .= '<p class="cuisine-item-desc">' . nl2br(htmlspecialchars($item['description'], ENT_QUOTES)) . '</p>';
 	}
 
-	// Allergens — icons only, label in title attribute for tooltip
+	// Allergens
 	if ($show_al) {
 		$html .= '<div class="cuisine-allergens">';
 		foreach ($allergens as $al) {
@@ -797,7 +852,7 @@ function cuisine_render_item_html(array $item, array $settings, array $fi18n): s
 }
 
 function cuisine_render_allergen_key(?array $key_items, array $settings, array $fi18n): string {
-	if ($key_items === null) return ''; // suppressed
+	if ($key_items === null) return '';
 	if ($settings['show_allergens'] !== '1') return '';
 	$used = [];
 	foreach ($key_items as $items) {
@@ -829,7 +884,7 @@ function cuisine_render_cat_header(array $cat): string {
 	if (empty($cat['image'])) {
 		return '<h3 class="cuisine-category-title">' . $name . '</h3>';
 	}
-	// Derive thumbnail
+	
 	$rel_path  = preg_replace('#^.+data/uploads/#', '', $cat['image']);
 	$parts	 = explode('/', $rel_path);
 	$basename  = array_pop($parts);
@@ -957,7 +1012,7 @@ function cuisine_admin_page() {
 	$items_by_cat = [];
 	foreach ($items as $it) { $items_by_cat[$it['category_id']][] = $it; }
 
-	$ajax_url	= $SITEURL . 'admin/load.php?id=' . CUISINE_SLUG;
+	$ajax_url = 'load.php?id=' . CUISINE_SLUG;
 	$filebrowser = $SITEURL . 'admin/filebrowser.php?type=images&CKEditorFuncNum=';
 
 	echo '<link rel="stylesheet" href="' . CUISINE_URL . 'css/gs_cuisine_admin.css">';
@@ -966,9 +1021,7 @@ function cuisine_admin_page() {
 	?>
 	<div id="cuisine-admin">
 
-		<!-- ═══════════════════════════════════════════════════════════════════ -->
-		<!-- VIEW: CATEGORY LIST												 -->
-		<!-- ═══════════════════════════════════════════════════════════════════ -->
+		<!-- VIEW: CATEGORY LIST -->
 		<div id="cq-view-list" class="cq-view">
 
 			<!-- Header -->
@@ -1211,6 +1264,22 @@ function cuisine_admin_page() {
 						</div>
 					</div>
 
+					<!-- Search box -->
+					<div class="cq-sc-group-label"><?php echo i18n_r('gs_Cuisine/CUISINE_SC_GROUP_SEARCH'); ?></div>
+					<div class="cq-shortcode-block">
+						<div class="cq-shortcode-row">
+							<span class="cq-sc-label"><?php echo i18n_r('gs_Cuisine/CUISINE_SC_SEARCH_DESC'); ?></span>
+							<code class="cq-sc-code">{cuisine_search}</code>
+							<code class="cq-sc-code">&lt;?php gs_cuisine_search(); ?&gt;</code>
+						</div>
+						<div class="cq-shortcode-row">
+							<span class="cq-sc-label"><?php echo i18n_r('gs_Cuisine/CUISINE_SC_SEARCH_PH_DESC'); ?></span>
+							<code class="cq-sc-code">{cuisine_search placeholder="Find a dish..."}</code>
+							<code class="cq-sc-code">&lt;?php gs_cuisine_search(['placeholder' =&gt; 'Find a dish...']); ?&gt;</code>
+						</div>
+						<div class="cq-sc-note"><?php echo i18n_r('gs_Cuisine/CUISINE_SC_SEARCH_NOTE'); ?></div>
+					</div>
+
 					<!-- Combined examples -->
 					<div class="cq-sc-group-label"><?php echo i18n_r('gs_Cuisine/CUISINE_SC_GROUP_EXAMPLES'); ?></div>
 					<div class="cq-shortcode-block">
@@ -1252,9 +1321,7 @@ function cuisine_admin_page() {
 
 		</div><!-- #cq-view-list -->
 
-		<!-- ═══════════════════════════════════════════════════════════════════ -->
-		<!-- VIEW: CATEGORY DETAIL											   -->
-		<!-- ═══════════════════════════════════════════════════════════════════ -->
+		<!-- VIEW: CATEGORY DETAIL -->
 		<div id="cq-view-detail" class="cq-view" style="display:none">
 
 			<!-- Header -->
@@ -1325,17 +1392,13 @@ function cuisine_admin_page() {
 					</button>
 				</div>
 				<p class="cq-hint"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M8 6a2 2 0 1 0 0-4 2 2 0 0 0 0 4zm0 8a2 2 0 1 0 0-4 2 2 0 0 0 0 4zm0 8a2 2 0 1 0 0-4 2 2 0 0 0 0 4zm8-16a2 2 0 1 0 0-4 2 2 0 0 0 0 4zm0 8a2 2 0 1 0 0-4 2 2 0 0 0 0 4zm0 8a2 2 0 1 0 0-4 2 2 0 0 0 0 4z"></path></svg> <?php echo i18n_r('gs_Cuisine/CUISINE_DRAG_REORDER'); ?></p>
-				<ul id="cq-item-list" class="cq-list">
-					<!-- populated by JS -->
-				</ul>
+				<ul id="cq-item-list" class="cq-list"></ul>
 				<p id="cq-items-empty" class="cq-empty" style="display:none"><?php echo i18n_r('gs_Cuisine/CUISINE_ITEM_NONE'); ?></p>
 			</div>
 
 		</div><!-- #cq-view-detail -->
 
-		<!-- ═══════════════════════════════════════════════════════════════════ -->
-		<!-- MODAL: ADD / EDIT CATEGORY										  -->
-		<!-- ═══════════════════════════════════════════════════════════════════ -->
+		<!-- MODAL: CATEGORY -->
 		<div id="cq-modal-cat" class="cq-modal-overlay" style="display:none">
 			<div class="cq-modal">
 				<div class="cq-modal-header">
@@ -1365,9 +1428,7 @@ function cuisine_admin_page() {
 			</div>
 		</div>
 
-		<!-- ═══════════════════════════════════════════════════════════════════ -->
-		<!-- MODAL: ADD / EDIT ITEM											  -->
-		<!-- ═══════════════════════════════════════════════════════════════════ -->
+		<!-- MODAL: ITEM -->
 		<div id="cq-modal-item" class="cq-modal-overlay" style="display:none">
 			<div class="cq-modal cq-modal--wide">
 				<div class="cq-modal-header">
@@ -1445,9 +1506,7 @@ function cuisine_admin_page() {
 			</div>
 		</div>
 
-		<!-- ═══════════════════════════════════════════════════════════════════ -->
-		<!-- MODAL: IMAGE BROWSER												-->
-		<!-- ═══════════════════════════════════════════════════════════════════ -->
+		<!-- MODAL: IMAGES -->
 		<div id="cq-modal-images" class="cq-modal-overlay" style="display:none">
 			<div class="cq-modal cq-modal--wide">
 				<div class="cq-modal-header">

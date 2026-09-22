@@ -33,8 +33,19 @@
 	// ── AJAX ──────────────────────────────────────────────────────────────────
 
 	function post(formData) {
+		if (CUISINE.nonce) {
+			formData.append('cuisine_nonce', CUISINE.nonce);
+		}
+		if (CUISINE.debug) {
+			formData.append('cuisine_debug', '1');
+		}
 		return fetch(CUISINE.ajaxUrl, { method: 'POST', body: formData })
-			.then(r => r.json());
+			.then(r => {
+				if (!r.ok) {
+					throw new Error('HTTP ' + r.status);
+				}
+				return r.json();
+			});
 	}
 
 	function buildForm(obj) {

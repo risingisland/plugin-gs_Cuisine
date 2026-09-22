@@ -171,4 +171,13 @@ $i18n = [
 	'CUISINE_LAYOUT_COLUMNS'		=> 'Columns (2-col)',
 	'CUISINE_SC_COLUMNS'			=> '2-column layout — categories balanced automatically',
 
+// Menu search
+	'CUISINE_SEARCH_PLACEHOLDER'	=> 'Search the menu...',
+	'CUISINE_SEARCH_LABEL'			=> 'Search the menu',
+	'CUISINE_SEARCH_NONE'			=> 'No dishes match your search.',
+	'CUISINE_SC_GROUP_SEARCH'		=> 'Search box — filters the menu by dish name or description',
+	'CUISINE_SC_SEARCH_DESC'		=> 'Search field (works with any layout)',
+	'CUISINE_SC_SEARCH_PH_DESC'		=> 'Search field with a custom placeholder',
+	'CUISINE_SC_SEARCH_NOTE'		=> 'Place it anywhere on the same page as the menu. It filters every menu on that page as the visitor types.',
+
 ];

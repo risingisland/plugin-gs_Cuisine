@@ -105,6 +105,87 @@
 			}
 		}
 
+		// ── Menu search ───────────────────────────────────────────────────────
+
+		function cuisineNormalise(str) {
+			str = String(str || '').toLowerCase();
+			if (typeof str.normalize === 'function') {
+				str = str.normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+			}
+			return str;
+		}
+
+		function cuisineInitSearch() {
+			var boxes = document.querySelectorAll('.cuisine-search');
+			if (!boxes.length) return;
+
+			var menus  = document.querySelectorAll('.cuisine-menu');
+			var blocks = document.querySelectorAll('.cuisine-menu .cuisine-category, .cuisine-menu .cuisine-tab-panel');
+			var items  = [];
+
+			document.querySelectorAll('.cuisine-menu .cuisine-item').forEach(function (el) {
+				var name = el.querySelector('.cuisine-item-name');
+				var desc = el.querySelector('.cuisine-item-desc');
+				items.push({
+					el   : el,
+					text : cuisineNormalise((name ? name.textContent : '') + ' ' + (desc ? desc.textContent : ''))
+				});
+			});
+
+			document.querySelectorAll('.cuisine-menu--tabs .cuisine-tab').forEach(function (tab) {
+				var panel = document.getElementById(tab.dataset.target);
+				if (!panel || panel.querySelector('.cuisine-search-heading')) return;
+				var h = document.createElement('h3');
+				h.className = 'cuisine-category-title cuisine-search-heading';
+				h.textContent = tab.textContent.trim();
+				panel.insertBefore(h, panel.firstChild);
+			});
+
+			function applyFilter(query) {
+				var terms     = cuisineNormalise(query).split(/\s+/).filter(Boolean);
+				var searching = terms.length > 0;
+				var shown     = 0;
+
+				menus.forEach(function (m) {
+					m.classList.toggle('cuisine-searching', searching);
+				});
+
+				items.forEach(function (it) {
+					var match = !searching || terms.every(function (t) { return it.text.indexOf(t) !== -1; });
+					it.el.classList.toggle('cuisine-search-hidden', !match);
+					it.el.classList.remove('cuisine-search-last');
+					if (match) shown++;
+				});
+
+				blocks.forEach(function (block) {
+					var visible = block.querySelectorAll('.cuisine-item:not(.cuisine-search-hidden)');
+					block.classList.toggle('cuisine-search-hidden', visible.length === 0);
+					if (searching && visible.length) {
+						visible[visible.length - 1].classList.add('cuisine-search-last');
+					}
+				});
+
+				boxes.forEach(function (box) {
+					var empty = box.querySelector('.cuisine-search-empty');
+					if (empty) empty.hidden = !(searching && shown === 0);
+				});
+			}
+
+			boxes.forEach(function (box) {
+				var input = box.querySelector('.cuisine-search-input');
+				if (!input) return;
+				input.addEventListener('input',  function () { applyFilter(input.value); });
+				input.addEventListener('search', function () { applyFilter(input.value); });
+				input.addEventListener('keydown', function (e) {
+					if (e.key === 'Escape' && input.value !== '') {
+						input.value = '';
+						applyFilter('');
+					}
+				});
+			});
+		}
+
+		cuisineInitSearch();
 	});
 
 })();

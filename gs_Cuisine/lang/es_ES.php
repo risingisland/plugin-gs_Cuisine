@@ -171,4 +171,13 @@ $i18n = [
 	'CUISINE_LAYOUT_COLUMNS'		=> 'Columnas (2 col.)',
 	'CUISINE_SC_COLUMNS'			=> 'Diseño en 2 columnas — categorías equilibradas automáticamente',
 
+// Búsqueda en el menú
+	'CUISINE_SEARCH_PLACEHOLDER'	=> 'Buscar en el menú...',
+	'CUISINE_SEARCH_LABEL'			=> 'Buscar en el menú',
+	'CUISINE_SEARCH_NONE'			=> 'Ningún plato coincide con tu búsqueda.',
+	'CUISINE_SC_GROUP_SEARCH'		=> 'Cuadro de búsqueda — filtra el menú por nombre o descripción del plato',
+	'CUISINE_SC_SEARCH_DESC'		=> 'Campo de búsqueda (funciona con cualquier diseño)',
+	'CUISINE_SC_SEARCH_PH_DESC'		=> 'Campo de búsqueda con texto de ayuda personalizado',
+	'CUISINE_SC_SEARCH_NOTE'		=> 'Colócalo en cualquier lugar de la misma página que el menú. Filtra todos los menús de esa página mientras el visitante escribe.',
+
 ];
