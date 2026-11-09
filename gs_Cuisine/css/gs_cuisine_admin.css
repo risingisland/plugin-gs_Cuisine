@@ -842,3 +842,6 @@
 .cq-accordion.open .cq-accordion-body {
     display: block;
 }
+
+footer{text-align:center; margin-top: 20px;}
+footer a.donate{text-decoration:none !important;}
